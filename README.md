@@ -1,4 +1,4 @@
-# 🌌 Lumina AI — Unified AI Engine
+# 🌌 Lumina AI — Unified AI Engine - https://lumina-core-hub.netlify.app/
 
 > **The Engineer’s Choice** ⚡  
 > A unified launchpad for building with modern AI.
