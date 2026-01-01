@@ -1,0 +1,8 @@
+{
+  "name": "Lumina AI - All-In-One Creative Hub",
+  "description": "A cutting-edge AI platform for image, video, voice, and text generation, inspired by professional creative suites.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

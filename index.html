@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina AI - The Creative Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #05070A;
+            --bg-alt: #080B12;
+            --accent-blue: #4DA8FF;
+            --accent-purple: #8B5CF6;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: transparent;
+            color: #f8fafc;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        #intelligence-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-color: var(--bg-base);
+            pointer-events: none;
+            display: block;
+        }
+
+        #cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(77, 168, 255, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: opacity 0.8s ease;
+            opacity: 0;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.01);
+            backdrop-filter: blur(20px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(77, 168, 255, 0.2);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #4DA8FF 50%, #8B5CF6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glow-button {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+        }
+
+        .glow-button:hover {
+            box-shadow: 0 0 40px rgba(77, 168, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card-hover:hover {
+            border-color: rgba(77, 168, 255, 0.25);
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateY(-5px);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #05070A;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@^19.2.3",
+        "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+        "react/": "https://esm.sh/react@^19.2.3/",
+        "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+        "@google/genai": "https://esm.sh/@google/genai@^1.34.0"
+      }
+    }
+    </script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="cursor-glow"></div>
+    <canvas id="intelligence-canvas"></canvas>
+    <div id="root"></div>
+
+    <script>
+        const canvas = document.getElementById('intelligence-canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const cursorGlow = document.getElementById('cursor-glow');
+
+        let width, height;
+        let stars = [];
+        let planets = [];
+        let mouse = { x: -2000, y: -2000, active: false };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        class Star {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.flickerSpeed = Math.random() * 0.05 + 0.01;
+                this.flicker = Math.random() * Math.PI;
+                this.color = Math.random() > 0.8 ? '#A0C4FF' : '#FFFFFF';
+                this.isSparkle = Math.random() > 0.95; // Only some are prominent sparkles
+            }
+            update() {
+                this.flicker += this.flickerSpeed;
+                
+                if (mouse.active) {
+                    const dx = mouse.x - this.x;
+                    const dy = mouse.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 200) {
+                        this.x -= dx * 0.005;
+                        this.y -= dy * 0.005;
+                    }
+                }
+            }
+            draw() {
+                const currentOpacity = this.opacity * (0.6 + Math.sin(this.flicker) * 0.4);
+                ctx.save();
+                ctx.globalAlpha = currentOpacity;
+                ctx.fillStyle = this.color;
+                
+                if (this.isSparkle) {
+                    // Draw 4-pointed star
+                    const r = this.size * 4;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y - r);
+                    ctx.quadraticCurveTo(this.x, this.y, this.x + r, this.y);
+                    ctx.quadraticCurveTo(this.x, this.y, this.x, this.y + r);
+                    ctx.quadraticCurveTo(this.x, this.y, this.x - r, this.y);
+                    ctx.quadraticCurveTo(this.x, this.y, this.x, this.y - r);
+                    ctx.fill();
+                    
+                    // Center glow
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.floor((width * height) / 8000);
+            for (let i = 0; i < count; i++) stars.push(new Star());
+        }
+
+        function drawPlanetHorizon() {
+            ctx.save();
+            // Horizon Atmosphere
+            const centerX = width * -0.1;
+            const centerY = height * 1.1;
+            const radius = Math.max(width, height) * 0.9;
+
+            const grad = ctx.createRadialGradient(centerX, centerY, radius * 0.5, centerX, centerY, radius);
+            grad.addColorStop(0, '#0A0E14');
+            grad.addColorStop(0.7, '#151B26');
+            grad.addColorStop(0.85, '#2D3A4F');
+            grad.addColorStop(0.95, '#1A2333');
+            grad.addColorStop(1, 'transparent');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle inner glow
+            ctx.globalAlpha = 0.2;
+            const innerGrad = ctx.createRadialGradient(centerX, centerY, radius * 0.8, centerX, centerY, radius * 0.92);
+            innerGrad.addColorStop(0, 'transparent');
+            innerGrad.addColorStop(1, '#4DA8FF');
+            ctx.fillStyle = innerGrad;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.92, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+
+        function animate() {
+            // Background Base
+            ctx.fillStyle = '#05070A';
+            ctx.fillRect(0, 0, width, height);
+
+            // Background Deep Gradient
+            const bgGrad = ctx.createRadialGradient(width, 0, 0, width, 0, width * 1.5);
+            bgGrad.addColorStop(0, '#0A0F1A');
+            bgGrad.addColorStop(1, '#05070A');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            drawPlanetHorizon();
+
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+            cursorGlow.style.left = mouse.x + 'px';
+            cursorGlow.style.top = mouse.y + 'px';
+            cursorGlow.style.opacity = 1;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.active = false;
+            cursorGlow.style.opacity = 0;
+        });
+
+        window.addEventListener('resize', resize);
+        
+        resize();
+        animate();
+
+        window.addEventListener('load', () => {
+            const root = document.getElementById('root');
+            if (root) root.style.backgroundColor = 'transparent';
+        });
+    </script>
+    <script type="module" src="./index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
