@@ -1,20 +1,46 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# 🌌 Lumina AI — Unified AI Engine
 
-# Run and deploy your AI Studio app
+> **The Engineer’s Choice** ⚡  
+> A unified launchpad for building with modern AI.
 
-This contains everything you need to run your app locally.
+**Lumina AI** is a unified platform designed to help developers **discover, access, and build with essential AI tools** from a single, modern interface.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1uHn5rr_jMB9vTf5y4ijY9ZwxrDXD-BPu
+From large language models to vector databases, Lumina AI brings together the **most critical AI infrastructure**—so engineers can stop searching and start building.
 
-## Run Locally
+---
 
-**Prerequisites:**  Node.js
+## 🚀 Features
 
+- 🔗 **Unified AI Tool Directory**  
+  Discover and access essential AI tools from one centralized hub.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- 🧠 **The Engineer’s Choice**  
+  Built specifically for developers who value speed, clarity, and control.
+
+- ⚡ **Built-in API Access (Planned)**  
+  Seamless integration of AI services through a unified API layer.
+
+- 🎯 **Tool Matrix**  
+  Quickly explore and compare AI tools by category and use case.
+
+- 🌙 **Modern Gen-Z UI**  
+  Dark theme, smooth animations, and a futuristic, distraction-free design.
+
+---
+
+## 🖥️ Tech Stack
+
+- **Frontend:** React + Vite  
+- **Styling:** Tailwind CSS  
+- **Animations:** Framer Motion  
+- **Build Tool:** Vite  
+- **Version Control:** Git & GitHub  
+
+---
+
+## 📦 Installation & Setup
+
+### 1️⃣ Clone the repository
+```bash
+git clone https://github.com/YashasviRajput13/lumina-ai.git
+cd lumina-ai
